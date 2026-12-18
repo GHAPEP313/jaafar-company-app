@@ -7,6 +7,12 @@ label{font-weight:700}.hint{color:#94a3b8;font-size:14px}
 .status{color:#fbbf24}.tool{color:#94a3b8;direction:ltr;text-align:right}pre{white-space:pre-wrap;background:#071426;padding:12px;border-radius:12px}</style><script src="app.js"></script></head><body>
 <a href="index.html">← رجوع للشركة</a><h1>خادم الأدوات</h1>
 <p>حط رابط خادم الشركة (https) اللي بتشغّل عليه الأدوات عند زعبور، ورمز الوصول الخاص فيك. الرابط فاضي = وضع تجريبي أوفلاين. الرمز بينحفظ بس جوّا هالتطبيق على تلفونك، وما بينبعت إلا لخادمك مع كل طلب.</p>
+<div class="card"><h2>ربط سريع بكود</h2>
+<p class="hint">اطلب كود الربط من زعبور (8 أحرف، صالح 10 دقائق ولمرة وحدة)، حطّو هون وكبس «اربط». رمز الوصول بيوصلك وبيتخزّن بالتطبيق لحالو، بدون نسخ يدوي.</p>
+<label for="pairCode">كود الربط</label>
+<input id="pairCode" dir="ltr" placeholder="ABCD2345" autocomplete="off" autocapitalize="characters" maxlength="12">
+<button class="btn" id="pair">اربط</button>
+<p class="status" id="pairStatus"></p></div>
 <label for="url">رابط الخادم</label>
 <input id="url" dir="ltr" placeholder="https://example.com" autocomplete="off">
 <label for="token">رمز الوصول</label>
@@ -17,10 +23,20 @@ label{font-weight:700}.hint{color:#94a3b8;font-size:14px}
 <button class="btn danger" id="clearToken">مسح رمز الوصول</button>
 <pre id="out"></pre>
 <script>
-const input=document.getElementById('url'); input.value=CompanyAPI.getBackend();
+const input=document.getElementById('url'); input.value=CompanyAPI.getBackend()||CompanyAPI.DEFAULT_BACKEND;
 const tokenInput=document.getElementById('token'); tokenInput.value=CompanyAPI.getToken();
 const out=document.getElementById('out');
 function saveAll(){CompanyAPI.setBackend(input.value);CompanyAPI.setToken(tokenInput.value);}
+document.getElementById('pair').onclick=async()=>{
+  const codeEl=document.getElementById('pairCode');
+  const st=document.getElementById('pairStatus');
+  if(!codeEl.value.trim()){st.textContent='حط كود الربط أول.';return;}
+  st.textContent='عم اربط…';
+  const r=await CompanyAPI.pair(codeEl.value,input.value);
+  if(r.ok){codeEl.value='';input.value=CompanyAPI.getBackend();tokenInput.value=CompanyAPI.getToken();
+    st.textContent='✅ ارتبط التطبيق بالخادم.';out.textContent='✅ متصل: '+r.server_url;}
+  else{st.textContent='❌ '+(r.error||'فشل الربط');}
+};
 document.getElementById('save').onclick=()=>{saveAll();out.textContent='انحفظ.';};
 document.getElementById('clearToken').onclick=()=>{CompanyAPI.clearToken();tokenInput.value='';out.textContent='انمسح رمز الوصول من التطبيق.';};
 document.getElementById('test').onclick=async()=>{

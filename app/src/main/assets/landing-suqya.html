@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سُقيا: قنينة ماء ذكية تذكّرك بالشرب (نسخة تجريبية)</title>
+<meta name="description" content="سُقيا قنينة ماء ذكية وهمية للتجربة: 750 مل، تذكير LED بالشرب، فكرة تطبيق مرافق، بطارية 14 يوماً. أسعار تجريبية: واحدة 24 دولاراً، ثنائية 42 دولاراً.">
+<style>
+:root{
+  --primary:#0284C7; --primary-dark:#0369A1; --deep:#075985; --secondary:#06B6D4;
+  --bg:#F0F9FF; --fg:#0F172A; --card:#FFFFFF; --muted:#475569; --border:#BAE6FD;
+  --radius:20px; --space:clamp(16px,4vw,40px);
+  --shadow:0 10px 30px rgba(2,132,199,.14), inset 0 1px 0 rgba(255,255,255,.9);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--fg);line-height:1.8;font-size:17px}
+a{color:var(--deep)}
+:focus-visible{outline:3px solid var(--primary-dark);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;inset-inline-start:16px;top:-70px;background:var(--deep);color:#fff;padding:10px 18px;border-radius:10px;z-index:20;text-decoration:none;font-weight:700}
+.skip:focus{top:12px}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--border);padding:12px var(--space);display:flex;justify-content:space-between;align-items:center;gap:16px;z-index:10}
+.logo{font-size:30px;font-weight:800;color:var(--deep)}
+nav a{margin-inline-start:18px;text-decoration:none;color:var(--fg);font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:0 var(--space) 64px}
+section{padding:44px 0;scroll-margin-top:84px}
+.hero{padding:56px 0 36px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+.badge{display:inline-block;background:#E0F2FE;color:var(--deep);border:1px solid var(--primary);border-radius:999px;padding:5px 16px;font-weight:700;font-size:15px;margin-bottom:18px}
+.hero h1{font-size:clamp(34px,6vw,56px);line-height:1.35;margin:0 0 16px;color:var(--fg)}
+.hero p{font-size:clamp(17px,2.4vw,20px);color:var(--muted);margin:0 0 26px}
+.cta{display:inline-block;background:var(--primary-dark);color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:14px 34px;border-radius:999px;min-height:54px;transition:background .2s ease-out}
+a.cta:hover{background:var(--deep)}
+.bottle-wrap{background:var(--card);border:1px solid var(--border);border-radius:28px;box-shadow:var(--shadow);padding:32px;text-align:center}
+.bottle-wrap figcaption{color:var(--muted);font-size:15px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;padding:0;list-style:none}
+.chips li{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:8px 18px;font-weight:700;color:var(--deep)}
+h2{font-size:clamp(26px,4vw,36px);color:var(--fg);margin:0 0 14px;line-height:1.4}
+.lead{color:var(--muted);margin:0 0 26px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px}
+.card h3{margin:0 0 8px;color:var(--deep);font-size:20px}
+.card p{margin:0;color:var(--muted)}
+.steps{counter-reset:step}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:var(--primary-dark);color:#fff;font-weight:800;font-size:19px;margin-bottom:12px}
+.table-wrap{overflow-x:auto;margin-top:8px}
+table{width:100%;min-width:560px;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+th,td{padding:15px 18px;text-align:right;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:#E0F2FE;color:var(--deep);font-size:17px}
+td{color:var(--muted)}
+td strong{color:var(--fg)}
+.pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.plan{background:var(--card);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:32px;text-align:center}
+.plan.featured{border:3px solid var(--primary-dark)}
+.plan h3{margin:0 0 6px;font-size:22px;color:var(--deep)}
+.price{font-size:52px;font-weight:800;line-height:1.25;color:var(--fg)}
+.plan p{color:var(--muted);margin:8px 0}
+.plan .total{font-weight:800;color:var(--deep);font-size:19px}
+.trial-note{background:#FFFBEB;border:1px solid #F59E0B;color:#92400E;border-radius:14px;padding:16px 20px;font-weight:600;margin-top:24px}
+details{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 22px;margin-bottom:14px}
+summary{font-weight:700;cursor:pointer;color:var(--fg);min-height:44px;font-size:18px}
+details p{color:var(--muted);margin:10px 0 0}
+.order{background:var(--deep);color:#F0F9FF;border-radius:28px;padding:44px var(--space);text-align:center}
+.order h2{color:#FFFFFF}
+.order p{color:#E0F2FE;max-width:620px;margin:0 auto 26px}
+button.cta{border:0;font-family:inherit;cursor:not-allowed;background:#E0F2FE;color:var(--deep)}
+footer{border-top:1px solid var(--border);padding:26px var(--space);text-align:center;color:var(--muted);font-size:15px}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;padding-top:36px}
+  nav a{margin-inline-start:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<header>
+  <div class="logo">سُقيا</div>
+  <nav aria-label="التنقل الرئيسي">
+    <a href="#features">المزايا</a>
+    <a href="#compare">المقارنة</a>
+    <a href="#pricing">الأسعار</a>
+    <a href="#faq">الأسئلة</a>
+  </nav>
+</header>
+<main id="main">
+  <div class="hero">
+    <div>
+      <span class="badge">منتج وهمي، نسخة تجريبية للعرض فقط</span>
+      <h1>قنينتك تذكّرك تشرب، قبل ما تنسى</h1>
+      <p>«سُقيا» فكرة قنينة ماء ذكية بسعة 750 مل: حلقة LED تضيء لتذكيرك بالشرب، وفكرة تطبيق مرافق يتابع هدفك اليومي. كل المواصفات والأسعار في هذه الصفحة افتراضات تجريبية، لا منتج حقيقياً للبيع.</p>
+      <a class="cta" href="#pricing">شوف الأسعار التجريبية</a>
+      <ul class="chips" aria-label="مواصفات تجريبية">
+        <li>750 مل</li>
+        <li>تذكير LED</li>
+        <li>بطارية 14 يوماً</li>
+        <li>فكرة تطبيق مرافق</li>
+      </ul>
+    </div>
+    <figure class="bottle-wrap">
+      <svg width="180" height="340" viewBox="0 0 180 340" role="img" aria-labelledby="bottle-title bottle-desc">
+        <title id="bottle-title">رسم توضيحي لقنينة سُقيا</title>
+        <desc id="bottle-desc">قنينة ماء زرقاء بغطاء وحلقة إضاءة LED حول عنقها ومؤشر مستوى ماء.</desc>
+        <rect x="68" y="8" width="44" height="30" rx="8" fill="#075985"/>
+        <rect x="60" y="38" width="60" height="18" rx="9" fill="#06B6D4"/>
+        <path d="M62 56 L40 96 Q34 108 34 124 L34 300 Q34 330 64 330 L116 330 Q146 330 146 300 L146 124 Q146 108 140 96 L118 56 Z" fill="#E0F2FE" stroke="#0284C7" stroke-width="4"/>
+        <path d="M40 170 L140 170 L140 300 Q140 324 116 324 L64 324 Q40 324 40 300 Z" fill="#38BDF8"/>
+        <circle cx="90" cy="128" r="17" fill="#FFFFFF" stroke="#0369A1" stroke-width="4"/>
+        <path d="M90 116 Q102 132 90 141 Q78 132 90 116 Z" fill="#0284C7"/>
+        <g stroke="#075985" stroke-width="4" stroke-linecap="round">
+          <line x1="118" y1="210" x2="132" y2="210"/>
+          <line x1="118" y1="245" x2="132" y2="245"/>
+          <line x1="118" y1="280" x2="132" y2="280"/>
+        </g>
+      </svg>
+      <figcaption>رسم توضيحي مضمّن في الصفحة، لا صورة منتج حقيقية.</figcaption>
+    </figure>
+  </div>
+
+  <section id="features" aria-labelledby="features-title">
+    <h2 id="features-title">شو بتفترض التجربة؟</h2>
+    <p class="lead">أربع افتراضات تجريبية نبني عليها العرض، وكلها بحاجة لاختبار حقيقي قبل أي إطلاق.</p>
+    <div class="grid">
+      <article class="card">
+        <h3>تذكير LED بالشرب</h3>
+        <p>حلقة إضاءة حول العنق تنبّهك بلطف إذا مرّ وقت طويل بدون شرب، بدل ما تعتمد على ذاكرتك وسط الشغل.</p>
+      </article>
+      <article class="card">
+        <h3>سعة 750 مل</h3>
+        <p>حجم يكفي جلسة شغل أو مشواراً، وعدد مرات التعبئة اليومية يبقى قليلاً وواضحاً.</p>
+      </article>
+      <article class="card">
+        <h3>بطارية 14 يوماً</h3>
+        <p>افتراض تجريبي: شحنة واحدة تكفي أسبوعين من التذكير، فلا تتحول القنينة لجهاز آخر تشحنه كل ليلة.</p>
+      </article>
+      <article class="card">
+        <h3>فكرة تطبيق مرافق</h3>
+        <p>تصوّر أولي: هدف يومي، سجل شرب، وتذكيرات تناسب يومك. التطبيق فكرة للتجربة، غير موجود بعد.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-title">
+    <h2 id="how-title">كيف تشتغل الفكرة؟</h2>
+    <div class="grid steps">
+      <article class="card">
+        <span class="step-num" aria-hidden="true">1</span>
+        <h3>عبّيها الصبح</h3>
+        <p>750 مل جاهزة على مكتبك أو بشنطتك من أول اليوم.</p>
+      </article>
+      <article class="card">
+        <span class="step-num" aria-hidden="true">2</span>
+        <h3>الحلقة تذكّرك</h3>
+        <p>إذا نسيت الشرب، إضاءة LED هادئة تلفت نظرك بدون صوت مزعج.</p>
+      </article>
+      <article class="card">
+        <span class="step-num" aria-hidden="true">3</span>
+        <h3>تابع هدفك</h3>
+        <p>فكرة التطبيق المرافق تجمع تقدمك اليومي في مكان واحد بسيط.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="compare" aria-labelledby="compare-title">
+    <h2 id="compare-title">سُقيا مقابل قنينة عادية</h2>
+    <p class="lead">مقارنة صادقة: القنينة العادية أرخص وأبسط، وسُقيا تراهن فقط على التذكير والمتابعة.</p>
+    <div class="table-wrap">
+      <table aria-label="مقارنة سُقيا بقنينة عادية">
+        <thead>
+          <tr><th scope="col">وجه المقارنة</th><th scope="col">سُقيا (تجريبي)</th><th scope="col">قنينة عادية</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>التذكير بالشرب</strong></td><td>حلقة LED تنبّهك عند النسيان</td><td>لا يوجد، تعتمد على ذاكرتك</td></tr>
+          <tr><td><strong>متابعة الهدف اليومي</strong></td><td>فكرة تطبيق مرافق (غير موجود بعد)</td><td>تخمين أو عدّ يدوي</td></tr>
+          <tr><td><strong>السعة</strong></td><td>750 مل</td><td>تختلف حسب القنينة</td></tr>
+          <tr><td><strong>البطارية والشحن</strong></td><td>تحتاج شحناً (افتراض 14 يوماً)</td><td>لا بطارية ولا شحن أبداً</td></tr>
+          <tr><td><strong>السعر</strong></td><td>24 دولاراً (سعر وهمي للتجربة)</td><td>عادة أرخص بكثير</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="pricing" aria-labelledby="pricing-title">
+    <h2 id="pricing-title">أسعار تجريبية وهمية</h2>
+    <p class="lead">أرقام ثابتة لهذه التجربة فقط، لاختبار العرض والحسابات، لا بيع ولا دفع هنا.</p>
+    <div class="pricing">
+      <article class="plan">
+        <h3>قنينة واحدة</h3>
+        <div class="price">$24</div>
+        <p>شحن $4</p>
+        <p class="total">المجموع التجريبي: $28</p>
+      </article>
+      <article class="plan featured">
+        <h3>الثنائية (قنّينتان)</h3>
+        <div class="price">$42</div>
+        <p>الشحن مجاني مع الثنائية</p>
+        <p class="total">المجموع التجريبي: $42</p>
+        <p>مقارنة بقنّينتين منفصلتين مع الشحن ($52) توفّر $10 في هذا المثال الوهمي.</p>
+      </article>
+    </div>
+    <p class="trial-note">تنبيه تجريبي: «سُقيا» منتج وهمي، والأسعار ($24 / $42 / شحن $4) والمواصفات افتراضات للتجربة، وزر الطلب معطّل عمداً.</p>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">أسئلة بتتكرر</h2>
+    <details>
+      <summary>عندي قنينة عادية، ليه أحتاج سُقيا؟</summary>
+      <p>إذا كنت تشرب كفايتك أصلاً، غالباً لا تحتاجها، والقنينة العادية أرخص ولا تحتاج شحناً. فكرة سُقيا موجهة لمن ينسى الشرب ساعات طويلة: التذكير بالإضاءة ومتابعة الهدف هما الفرق الوحيد المفترض، وهذا ما تختبره التجربة قبل أي قرار.</p>
+    </details>
+    <details>
+      <summary>البطارية فعلاً 14 يوماً؟</summary>
+      <p>هذا افتراض تجريبي مكتوب في بريف التجربة، لا نتيجة اختبار. أي رقم حقيقي يحتاج نموذجاً أولياً وقياساً فعلياً قبل إعلانه.</p>
+    </details>
+    <details>
+      <summary>التطبيق المرافق موجود؟</summary>
+      <p>لا. التطبيق فكرة مرافقة ضمن التصور فقط، ولا يوجد تطبيق للتنزيل أو حساب للتسجيل في هذه النسخة.</p>
+    </details>
+    <details>
+      <summary>أقدر أطلب الآن؟</summary>
+      <p>لا. الصفحة نسخة تجريبية أوفلاين لمنتج وهمي، وزر الطلب معطّل، والأسعار وهمية. لا دفع ولا شحن ولا جمع بيانات هنا.</p>
+    </details>
+  </section>
+
+  <section id="order" aria-labelledby="order-title">
+    <div class="order">
+      <h2 id="order-title">الطلب غير متاح</h2>
+      <p>هذه صفحة عرض تجريبية فقط. إذا صار «سُقيا» منتجاً حقيقياً يوماً ما، سيُعلن ذلك بمواصفات وأسعار مؤكدة، لا بهذه الأرقام الوهمية.</p>
+      <button class="cta" type="button" disabled>قريباً — نسخة تجريبية</button>
+    </div>
+  </section>
+</main>
+<footer>سُقيا — منتج وهمي للتجربة الداخلية. المواصفات والأسعار افتراضات تجريبية، ولا بيع ولا نشر من هذه الصفحة.</footer>
+</body>
+</html>

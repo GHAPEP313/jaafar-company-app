@@ -1,0 +1,49 @@
+name: Android release APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::sdkmanager not found under $ANDROID_HOME/cmdline-tools"
+            exit 1
+          fi
+          echo "using $SDKMANAGER"
+          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build release APK (debug-signed)
+        run: gradle assembleRelease --stacktrace --no-daemon
+      - name: Upload release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jaafar-company-release-apk
+          path: app/build/outputs/apk/release/*.apk
+      - name: Stage release APK name
+        run: |
+          ls -l app/build/outputs/apk/release/
+          cp app/build/outputs/apk/release/app-release.apk "jaafar-company-app.apk"
+      - name: Publish APK to the latest release
+        uses: softprops/action-gh-release@v3.0.6
+        with:
+          tag_name: latest
+          name: Jaafar Company - latest build
+          files: jaafar-company-app.apk
+          fail_on_unmatched_files: true
+          overwrite_files: true

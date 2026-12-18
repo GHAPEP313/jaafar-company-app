@@ -29,7 +29,19 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build release APK (debug-signed)
-        run: gradle assembleRelease --stacktrace --no-daemon
+        run: |
+          set +e
+          gradle --version
+          gradle assembleRelease --stacktrace --no-daemon > "$RUNNER_TEMP/gradle.log" 2>&1
+          code=$?
+          if [ $code -ne 0 ]; then
+            echo "=== gradle tail ==="
+            tail -80 "$RUNNER_TEMP/gradle.log"
+            MSG=$(grep -iE "^(e: |FAILURE:|> Task .* FAILED|What went wrong|Caused by:|\* Try:)" -A2 "$RUNNER_TEMP/gradle.log" | head -80 | tr '\n' '~' | cut -c1-6000)
+            echo "::error title=Gradle failure::${MSG}"
+            echo "::error title=Gradle tail::$(tail -25 "$RUNNER_TEMP/gradle.log" | tr '\n' '~' | cut -c1-4000)"
+            exit $code
+          fi
       - name: Upload release APK artifact
         uses: actions/upload-artifact@v4
         with:

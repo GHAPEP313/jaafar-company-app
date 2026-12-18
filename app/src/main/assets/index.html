@@ -1,13 +1,48 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>شركة جعفر</title><style>body{font-family:system-ui,sans-serif;background:#050b18;color:#e8f4ff;margin:0;padding:20px;line-height:1.7}
-h1{color:#22d3ee}.card{background:#0b1a2c;border:1px solid #155e75;border-radius:16px;padding:16px;margin:12px 0}
-a{color:#22d3ee;text-decoration:none}.btn{display:block;background:#0e7490;color:#fff;text-align:center;padding:14px;border-radius:14px;margin:12px 0;font-weight:700;border:0;width:100%;font-size:17px}
-textarea,input{width:100%;box-sizing:border-box;background:#071426;color:#e8f4ff;border:1px solid #155e75;border-radius:12px;padding:12px;font-size:16px}
-.status{color:#fbbf24}.tool{color:#94a3b8;direction:ltr;text-align:right}pre{white-space:pre-wrap;background:#071426;padding:12px;border-radius:12px}</style><script src="app.js"></script></head><body>
-<h1>شركة جعفر — 10 موظفين AI</h1><p>انت الـCEO. كل موظف إلو شاشة تشغيل: اكتب مهمة وكبس تشغيل. الأدوات بتشتغل على خادم الشركة، والتطبيق هو واجهة التحكم. بدون خادم مضبوط، التطبيق بوضع تجريبي أوفلاين وبيقلك هيك صراحة.</p>
-<p class="status" id="status"></p>
-<a class="btn" href="office.html">🏢 المكتب ثلاثي الأبعاد — شغال محلياً</a>
-<a class="btn" href="settings.html">⚙️ إعدادات خادم الأدوات</a>
-<div class="card"><h2>الباحث</h2><div class="tool">Agent Reach</div><p>بحث يوتيوب وGitHub بدون حساب وجاب 8+4 نتائج.</p><a href="employees/researcher.html">▶ شغّل الموظف</a></div><div class="card"><h2>المصمم</h2><div class="tool">UI UX Pro Max</div><p>نظام تصميم وصفحة هبوط روقان RTL.</p><a href="employees/designer.html">▶ شغّل الموظف</a></div><div class="card"><h2>المدير الفني</h2><div class="tool">Impeccable</div><p>فحص الصفحة: صفر ملاحظات.</p><a href="employees/art.html">▶ شغّل الموظف</a></div><div class="card"><h2>التسويق</h2><div class="tool">Marketing Skills</div><p>عرض وتسعير ومعالجة اعتراضات.</p><a href="employees/marketing.html">▶ شغّل الموظف</a></div><div class="card"><h2>التشغيل</h2><div class="tool">n8n + n8n-mcp</div><p>مسودة workflow طلبات متحقق منها، غير مفعّلة.</p><a href="employees/ops.html">▶ شغّل الموظف</a></div><div class="card"><h2>المحاسب</h2><div class="tool">Anthropic document-skills</div><p>فاتورة 640 جنيه وخطة شهر 165 طلباً.</p><a href="employees/accountant.html">▶ شغّل الموظف</a></div><div class="card"><h2>السكرتير</h2><div class="tool">OpenClaw</div><p>مسودة رد واتساب، لم تُرسل. ناطر المزوّد.</p><a href="employees/secretary.html">▶ شغّل الموظف</a></div><div class="card"><h2>الذاكرة</h2><div class="tool">MemPalace</div><p>حفظ 53 درجاً واسترجاع صحيح بسؤال.</p><a href="employees/memory.html">▶ شغّل الموظف</a></div><div class="card"><h2>الموارد البشرية HR</h2><div class="tool">Agency Agents</div><p>283 وكيلاً و18 قسماً وتقرير فجوات.</p><a href="employees/hr.html">▶ شغّل الموظف</a></div><div class="card"><h2>المكتب</h2><div class="tool">Three.js</div><p>مكتب 3D شغال محلياً جوّا التطبيق.</p><a href="employees/office.html">▶ شغّل الموظف</a></div>
-<div class="card"><h2>المدير التنفيذي — جعفر</h2><p>القرار عندك: موافق أو عدّل، قبل أي نشر أو صرف أو إرسال.</p></div>
-<script>document.getElementById('status').textContent = CompanyAPI.getBackend() ? 'الخادم مضبوط: '+CompanyAPI.getBackend() : 'وضع تجريبي أوفلاين — الخادم مو مضبوط بعد.';</script>
-</body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>شركة جعفر — لوحة التحكم</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js"></script>
+</head>
+<body data-page="home">
+<main class="wrap">
+  <section class="hero">
+    <h1>أهلاً فيك يا <span class="accent">جعفر</span> 👑</h1>
+    <p>انت المدير التنفيذي. كلّف أي موظف بمهمة، وبتشتغل عند خادم الشركة وبتنحفظ نتيجتها —
+       حتى لو سكّرت التطبيق ورجعت بعدين بتلاقيها هون.</p>
+    <div class="stats">
+      <div class="stat"><b id="statReady">…</b><span>موظف جاهز</span></div>
+      <div class="stat"><b id="statRunning">…</b><span>مهمة جارية</span></div>
+      <div class="stat"><b id="statJobs">…</b><span>مهمة بآخر قائمة</span></div>
+    </div>
+    <div id="banner"></div>
+    <div class="quick">
+      <a class="btn" href="office.html">🏢 المكتب ثلاثي الأبعاد</a>
+      <a class="btn ghost" href="settings.html">⚙️ إعدادات الخادم</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>فريق الشركة</h2>
+      <span class="sub">الجاهزية حقيقية من الخادم</span>
+    </div>
+    <div class="emp-grid" id="empGrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>آخر المهام</h2>
+      <button type="button" class="refresh-btn" id="refreshBtn">↻ تحديث</button>
+    </div>
+    <p class="cache-note" id="jobsNote" hidden></p>
+    <div id="recentJobs"><div class="empty">عم نجيب آخر المهام من الخادم…</div></div>
+  </section>
+
+  <p class="footer-note">القرار الأخير عندك دائماً: ما في نشر ولا صرف ولا إرسال بدون موافقتك.</p>
+</main>
+</body>
+</html>

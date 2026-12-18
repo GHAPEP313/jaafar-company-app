@@ -1,27 +1,45 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الإعدادات</title><style>body{font-family:system-ui,sans-serif;background:#050b18;color:#e8f4ff;margin:0;padding:20px;line-height:1.7}
-h1{color:#22d3ee}.card{background:#0b1a2c;border:1px solid #155e75;border-radius:16px;padding:16px;margin:12px 0}
-a{color:#22d3ee;text-decoration:none}.btn{display:block;background:#0e7490;color:#fff;text-align:center;padding:14px;border-radius:14px;margin:12px 0;font-weight:700;border:0;width:100%;font-size:17px}
-.btn.danger{background:#7f1d1d}
-textarea,input{width:100%;box-sizing:border-box;background:#071426;color:#e8f4ff;border:1px solid #155e75;border-radius:12px;padding:12px;font-size:16px;margin:6px 0 12px}
-label{font-weight:700}.hint{color:#94a3b8;font-size:14px}
-.status{color:#fbbf24}.tool{color:#94a3b8;direction:ltr;text-align:right}pre{white-space:pre-wrap;background:#071426;padding:12px;border-radius:12px}</style><script src="app.js"></script></head><body>
-<a href="index.html">← رجوع للشركة</a><h1>خادم الأدوات</h1>
-<p>حط رابط خادم الشركة (https) اللي بتشغّل عليه الأدوات عند زعبور، ورمز الوصول الخاص فيك. الرابط فاضي = وضع تجريبي أوفلاين. الرمز بينحفظ بس جوّا هالتطبيق على تلفونك، وما بينبعت إلا لخادمك مع كل طلب.</p>
-<div class="card"><h2>ربط سريع بكود</h2>
-<p class="hint">اطلب كود الربط من زعبور (8 أحرف، صالح 10 دقائق ولمرة وحدة)، حطّو هون وكبس «اربط». رمز الوصول بيوصلك وبيتخزّن بالتطبيق لحالو، بدون نسخ يدوي.</p>
-<label for="pairCode">كود الربط</label>
-<input id="pairCode" dir="ltr" placeholder="ABCD2345" autocomplete="off" autocapitalize="characters" maxlength="12">
-<button class="btn" id="pair">اربط</button>
-<p class="status" id="pairStatus"></p></div>
-<label for="url">رابط الخادم</label>
-<input id="url" dir="ltr" placeholder="https://example.com" autocomplete="off">
-<label for="token">رمز الوصول</label>
-<input id="token" type="password" dir="ltr" placeholder="••••••••" autocomplete="off">
-<p class="hint">بدون رمز صحيح الخادم بيرفض التشغيل (401). فيك تمسحو بأي وقت من الزر تحت.</p>
-<button class="btn" id="save">حفظ</button>
-<button class="btn" id="test">فحص الاتصال والرمز</button>
-<button class="btn danger" id="clearToken">مسح رمز الوصول</button>
-<pre id="out"></pre>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الإعدادات — شركة جعفر</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js"></script>
+</head>
+<body data-page="settings">
+<main class="wrap">
+  <a class="back" href="index.html">← رجوع للشركة</a>
+  <section class="hero" style="padding-top:8px">
+    <h1>خادم <span class="accent">الأدوات</span></h1>
+    <p>الأدوات بتشتغل على خادم الشركة، والتطبيق واجهة التحكم. اربطو مرة وحدة بكود الربط
+       وبيتخزّن رمز الوصول جوّا التطبيق على تلفونك بس، وما بينبعت إلا لخادمك مع كل طلب.</p>
+  </section>
+
+  <section class="card">
+    <h2>🔑 ربط سريع بكود</h2>
+    <p>اطلب كود الربط من زعبور (8 أحرف، صالح 10 دقائق ولمرة وحدة)، حطّو هون وكبس «اربط».
+       رمز الوصول بيوصلك وبيتخزّن بالتطبيق لحالو، بدون نسخ يدوي.</p>
+    <label class="field" for="pairCode">كود الربط</label>
+    <input id="pairCode" type="text" dir="ltr" placeholder="ABCD2345" autocomplete="off" autocapitalize="characters" maxlength="12">
+    <button type="button" class="btn" id="pair">اربط التطبيق بالخادم</button>
+    <p class="status-line" id="pairStatus" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>⚙️ إعدادات يدوية</h2>
+    <label class="field" for="url">رابط الخادم</label>
+    <input id="url" type="text" dir="ltr" placeholder="https://company.jaafarai.cv" autocomplete="off">
+    <p class="hint">إذا تركتو فاضي بينستخدم الرابط الافتراضي https://company.jaafarai.cv</p>
+    <label class="field" for="token">رمز الوصول</label>
+    <input id="token" type="password" dir="ltr" placeholder="••••••••" autocomplete="off">
+    <p class="hint">بدون رمز صحيح الخادم بيرفض التشغيل (401). فيك تمسحو بأي وقت من الزر تحت.</p>
+    <button type="button" class="btn" id="save">حفظ</button>
+    <button type="button" class="btn ghost" id="test">فحص الاتصال والرمز</button>
+    <button type="button" class="btn danger" id="clearToken">مسح رمز الوصول</button>
+    <pre class="out" id="out"></pre>
+  </section>
+</main>
 <script>
 const input=document.getElementById('url'); input.value=CompanyAPI.getBackend()||CompanyAPI.DEFAULT_BACKEND;
 const tokenInput=document.getElementById('token'); tokenInput.value=CompanyAPI.getToken();
@@ -47,4 +65,6 @@ document.getElementById('test').onclick=async()=>{
   const s=await CompanyAPI.status();
   out.textContent=s.ok?'✅ الخادم بيرد ورمز الوصول صحيح.':'✅ الخادم بيرد، بس ❌ '+(s.error||('فحص الرمز فشل: '+s.status))+'.';
 };
-</script></body></html>
+</script>
+</body>
+</html>

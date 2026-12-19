@@ -23,8 +23,8 @@ android {
         applicationId = "com.jaafar.company"
         minSdk = 24
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 10
+        versionName = "1.9"
     }
 
     signingConfigs {

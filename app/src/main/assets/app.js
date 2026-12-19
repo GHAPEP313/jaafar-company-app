@@ -29,6 +29,7 @@ const ICONS = {
   home: '<path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.2.7.8 1.3 1 1.51.3.2.9.36 1.87.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.6.8 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.7.2-1.3.8-1.51 1z"/>',
   play: '<path d="M6 4.5v15l13-7.5z" fill="currentColor" stroke="none"/>',
+  film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/>',
   building: '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M8 7h.01M12 7h.01M8 11h.01M12 11h.01M8 15h.01M12 15h.01"/>'
 };
 function icon(name) {
@@ -90,7 +91,7 @@ const EMPLOYEES = [
     tool: 'OpenClaw', icon: 'secretary', hue: '#6366f1', hue2: '#4338ca',
     desc: 'بيكتب مسودات ردود ورسائل وبينظّم مهامك وملاحظاتك كنص جاهز للمراجعة.',
     limits: ['مسودات فقط حالياً — ما بيرسل واتساب ولا أي رسالة لأي حدا.',
-             'مزود الإرسال لسا مو مربوط، فالإرسال بيضل بإيدك انت.'],
+             'متصل بـGemini عبر OpenClaw لكتابة المسودات؛ الإرسال نفسه مو مربوط وبيضل بإيدك انت.'],
     examples: ['اكتب مسودة رد واتساب لزبون بيسأل عن سعر التصميم',
                'رتّب مهام اليوم حسب الأولوية: فواتير، اجتماع، مراجعة تصميم'],
     placeholder: 'اكتب شو بدك يجهّزلك كمسودة…' },
@@ -110,11 +111,46 @@ const EMPLOYEES = [
     examples: ['شو الأدوار الناقصة بفريق فيديو يوتيوب؟',
                'اقترح وكيل مناسب لكتابة سكربتات تقنية بالعربي'],
     placeholder: 'اسأل عن أدوار أو فجوات بالفريق…' },
+  { id: 'script', page: 'script.html', name: 'كاتب السيناريو', role: 'سكربت شامي ومصادر',
+    tool: 'نموذج الشركة', icon: 'secretary', hue: '#f43f5e', hue2: '#881337',
+    desc: 'بيكتب سكربت شامي بهوك أول ثانيتين ومشاهد مرقمة ومصادر لكل ادعاء.',
+    limits: ['لا أرقام مخترعة؛ غير المجرّب يعلَّم «لم نجرّبه».','النتيجة ملف مسودة بانتظار موافقتك.'],
+    examples: ['سكربت شورت عن أداة ذكاء اصطناعي للمونتاج'], placeholder: 'اكتب موضوع الفيديو…' },
+  { id: 'scenes', page: 'scenes.html', name: 'مصمم المشاهد', role: 'ستوري بورد وتحريك',
+    tool: 'Storyboard', icon: 'design', hue: '#06b6d4', hue2: '#155e75',
+    desc: 'بيعمل ستوري بورد وبرومبت صورة وتحريك كامل لكل مشهد بهوية كحلي/سماوي.',
+    limits: ['توليد الصور المدفوع بموافقتك لكل توليد.','النتيجة ملفات مرفقة.'],
+    examples: ['مشاهد فيديو عن أداة ذكاء اصطناعي'], placeholder: 'اوصف الفيديو ومشاهده…' },
+  { id: 'editor', page: 'editor.html', name: 'الممنتج', role: 'مونتاج وتحريك كامل',
+    tool: 'FFmpeg + Remotion', icon: 'film', hue: '#ef4444', hue2: '#7f1d1d',
+    desc: 'بيرندر فيديو MP4 بتحريك كامل وكابشن وتصدير عمودي أو أفقي.',
+    limits: ['Kling والتوليد المدفوع بموافقتك لكل توليد.','النشر بموافقتك.'],
+    examples: ['مونتاج شورت عن أداة ذكاء اصطناعي'], placeholder: 'اكتب مهمة المونتاج…' },
+  { id: 'audio', page: 'audio.html', name: 'مهندس الصوت', role: 'مصعب وكابشن كاراوكي',
+    tool: 'ElevenLabs + Whisper', icon: 'megaphone', hue: '#84cc16', hue2: '#365314',
+    desc: 'بيجهّز خطة تعليق مصعب وملف كابشن SRT بتوقيت، بدون موسيقى.',
+    limits: ['توليد مصعب بموافقتك ورصيد كافٍ.','أجواء طبيعية فقط.'],
+    examples: ['تعليق صوتي وكابشن لسكربت الشورت'], placeholder: 'الصق نص التعليق…' },
+  { id: 'youtube', page: 'youtube.html', name: 'مدير يوتيوب', role: 'حزم نشر وقناة',
+    tool: 'vidIQ + Agent Reach', icon: 'play', hue: '#dc2626', hue2: '#450a0a',
+    desc: 'بيجهّز عناوين ووصف ومصغرة وجدول 3 شورت وطويل أسبوعياً.',
+    limits: ['النشر والجدولة بموافقتك وكعبور صاحبة القناة.','لا إعدادات قناة بدون موافقة.'],
+    examples: ['حزمة نشر فيديو عن أداة مونتاج'], placeholder: 'اكتب موضوع الفيديو…' },
+  { id: 'social', page: 'social.html', name: 'مدير سوشيال', role: 'خطة فيس وانستا',
+    tool: 'تقويم محتوى', icon: 'hr', hue: '#3b82f6', hue2: '#1e3a8a',
+    desc: 'بيعمل خطة وتقويم ترويج وإعادة تدوير فيديوهات القناة.',
+    limits: ['النشر بموافقتك؛ لا إعلانات مدفوعة بلا صرف صريح.'],
+    examples: ['خطة سوشيال لترويج فيديو القناة'], placeholder: 'اكتب الحملة أو الفيديو…' },
+  { id: 'socialdesign', page: 'socialdesign.html', name: 'مصمم سوشيال', role: 'منشورات وريلز وستوري',
+    tool: 'تصميم منشورات', icon: 'design', hue: '#d946ef', hue2: '#701a75',
+    desc: 'بيصمّم منشورات بهوية موحدة وكابشن عربي وهاشتاغات كملفات.',
+    limits: ['النشر بموافقتك لكل منشور.'],
+    examples: ['تصميم منشور عن فيديو القناة الجديد'], placeholder: 'اوصف المنشور…' },
   { id: 'office', page: 'office.html', name: 'المكتب', role: 'المكتب ثلاثي الأبعاد',
     tool: 'Three.js', icon: 'office', hue: '#06b6d4', hue2: '#155e75',
-    desc: 'المكتب 3D بيشتغل محلياً جوّا التطبيق فوراً، ومهمة الخادم لوصف وتنظيم المكتب.',
-    limits: ['مشهد 3D محلي وما بيحتاج خادم — بس ما بيعكس حالة مهام حقيقية لحظياً.',
-             'نتيجة مهمة الخادم نصية وما بتغيّر المشهد تلقائياً.'],
+    desc: 'المكتب 3D بيعرض حالة الموظفين الحية من الخادم: مين جاهز ومين عم يشتغل على مهمة.',
+    limits: ['الحالة حية من الخادم وبتتحدث كل 5 ثواني؛ بدون ربط أو إنترنت بتظهر غير معروفة.',
+             'نتيجة مهمة الخادم نصية، وحالة المشهد بتتحدث من المهام الجارية والجاهزية.'],
     examples: ['اوصف توزيع مكاتب الفريق بالمكتب ثلاثي الأبعاد',
                'اقترح تحسينات على إضاءة وألوان المكتب'],
     placeholder: 'اكتب مهمة عن المكتب… أو افتح المكتب 3D من الزر فوق' }
@@ -366,7 +402,7 @@ function resultDetails(job) {
   const r = job && job.result;
   if (!r || typeof r !== 'object') return '';
   const copy = {};
-  Object.keys(r).forEach(function (k) { if (k !== 'text') copy[k] = r[k]; });
+  Object.keys(r).forEach(function (k) { if (k !== 'text' && k !== 'files' && k !== 'employee_result') copy[k] = r[k]; });
   if (!Object.keys(copy).length) return '';
   try { return JSON.stringify(copy, null, 2); } catch (e) { return ''; }
 }
@@ -411,6 +447,13 @@ function jobCardHTML(job, opts) {
       h += '<div class="job-wait">وصلت نتيجة من الخادم بدون نص رئيسي — شوف التفاصيل تحت.</div>';
     }
   }
+  const files = (job.result && job.result.files) || [];
+  if (files.length) {
+    h += '<div class="job-files">' + files.map(function (f) {
+      return '<button type="button" class="file-btn" data-download="' + esc(f.download || '') +
+        '" data-name="' + esc(f.name || 'file') + '">⬇ ' + esc(f.name || 'ملف النتيجة') + '</button>';
+    }).join('') + '</div>';
+  }
   const details = resultDetails(job);
   if (details) {
     h += '<details class="more" data-key="det"><summary>تفاصيل النتيجة</summary><pre>' +
@@ -420,6 +463,26 @@ function jobCardHTML(job, opts) {
   return h;
 }
 
+async function downloadResultFile(btn) {
+  const path = btn.getAttribute('data-download'); if (!path) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(CompanyAPI.getBackend() + path,
+      { headers: { 'Authorization': 'Bearer ' + CompanyAPI.getToken() } });
+    if (!res.ok) throw new Error('download failed');
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = btn.getAttribute('data-name') || 'result';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  } catch (e) { btn.textContent = 'تعذّر التنزيل — جرّب مجدداً'; }
+  btn.disabled = false;
+}
+document.addEventListener('click', function (ev) {
+  const btn = ev.target.closest && ev.target.closest('[data-download]');
+  if (btn) downloadResultFile(btn);
+});
 function renderJobs(container, jobs, opts) {
   opts = opts || {};
   if (!jobs.length) {
@@ -704,7 +767,7 @@ async function initEmployeePage() {
   }
   if (emp.id === 'office') {
     document.getElementById('empExtra').innerHTML =
-      '<a class="btn" href="../office.html">' + icon('office') + 'افتح المكتب ثلاثي الأبعاد — شغال محلياً</a>';
+      '<a class="btn" href="../office.html">' + icon('office') + 'افتح المكتب ثلاثي الأبعاد — حالة حية</a>';
   }
   document.getElementById('banner').innerHTML = noTokenBanner('../');
 

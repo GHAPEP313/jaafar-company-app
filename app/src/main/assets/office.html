@@ -40,17 +40,17 @@
 <header>
   <div>
     <h1>شركة جعفر <span>— المكتب ثلاثي الأبعاد</span></h1>
-    <div class="sub">10 موظفين + المدير التنفيذي · اسحب وبيتبع إصبعك · كبس أي موظف للتركيز عليه · قرّب بإصبعين</div>
+    <div class="sub">غرفة اجتماعات بالنص وطاولة كبيرة · مكتب جعفر وراها · مكاتب الموظفين عالجناب قدام · كاميرا حرة</div>
   </div>
   <div class="legend">
-    <span><i style="background:#34d399"></i>جاهز (مثبّت ومختبَر)</span>
+    <span><i style="background:#34d399"></i>جاهز</span>
     <span><i style="background:#22d3ee"></i>عم يشتغل</span>
-    <span><i style="background:#fbbf24"></i>ناطر المزوّد</span>
+    <span><i style="background:#f87171"></i>غير جاهز / غير متصل</span>
     <span><i style="background:#f5c451"></i>المدير التنفيذي</span>
   </div>
 </header>
 <footer>
-  <span>Three.js 0.187.0 — محلي بالكامل، بيشتغل بدون إنترنت وبدون خادم</span>
+  <span id="liveStatus">Three.js 0.187.0 — عم نجيب حالة الموظفين الحية من الخادم…</span>
   <span>النشر والصرف والإرسال والحذف بموافقة جعفر</span>
 </footer>
 <script>
@@ -80761,404 +80761,430 @@ return { ACESFilmicToneMapping: ACESFilmicToneMapping, AddEquation: AddEquation,
 })();
 
 (() => {
-const { WebGLRenderer, PCFSoftShadowMap, Scene, Color, Fog, PerspectiveCamera, HemisphereLight, DirectionalLight, PointLight, Mesh, PlaneGeometry, MeshStandardMaterial, GridHelper, RingGeometry, MeshBasicMaterial, DoubleSide, BoxGeometry, CapsuleGeometry, SphereGeometry, Group, CylinderGeometry, TorusGeometry, Vector3, Clock, REVISION } = Object.assign({}, __threeCore, __threeModule);
-// مكتب شركة جعفر ثلاثي الأبعاد — Three.js 0.187.0 (محلي، بدون إنترنت)
-// ملف المصدر للصيانة؛ النسخة المشغّلة مضمّنة داخل index.html مع مكتبة Three.js
-// حتى تفتح الصفحة مباشرة من القرص (file://) بدون خادم وبدون CDN.
-
+const { WebGLRenderer, PCFSoftShadowMap, Scene, Color, Fog, PerspectiveCamera, HemisphereLight, DirectionalLight, PointLight, Mesh, PlaneGeometry, MeshStandardMaterial, GridHelper, RingGeometry, MeshBasicMaterial, DoubleSide, BoxGeometry, CapsuleGeometry, SphereGeometry, Group, CylinderGeometry, TorusGeometry, Vector3, Clock, Raycaster, REVISION } = Object.assign({}, __threeCore, __threeModule);
+// مكتب شركة جعفر 3D — مكاتب صغيرة مفصولة بجدران وكاميرا حرة.
+// الحالات حية من الخادم: /api/status + /api/jobs، بدون حالات ثابتة.
 const STATUS = {
-  done:    { color: 0x34d399, css: '#34d399', label: 'جاهز ✓' },
-  working: { color: 0x22d3ee, css: '#22d3ee', label: 'عم يشتغل' },
-  pending: { color: 0xfbbf24, css: '#fbbf24', label: 'ناطر المزوّد' },
-  ceo:     { color: 0xf5c451, css: '#f5c451', label: 'القرار عندك' },
+  done:{color:0x34d399,css:'#34d399',label:'جاهز ✓'},
+  working:{color:0x22d3ee,css:'#22d3ee',label:'عم يشتغل'},
+  offline:{color:0xf87171,css:'#f87171',label:'غير جاهز'},
+  unknown:{color:0x94a3b8,css:'#94a3b8',label:'عم نتحقق…'},
+  ceo:{color:0xf5c451,css:'#f5c451',label:'القرار عندك'}
 };
-
-// الحالة: done = مثبّت ومختبَر، working = منزّل وعم يشتغل ضمن التشغيلة،
-// pending = OpenClaw ناطر اختيار المزوّد.
 const EMPLOYEES = [
-  { role: 'الباحث',       tool: 'Agent Reach',    status: 'working', accent: 0x38bdf8 },
-  { role: 'المصمم',       tool: 'UI UX Pro Max',  status: 'working', accent: 0xa78bfa },
-  { role: 'المدير الفني', tool: 'Impeccable',     status: 'working', accent: 0xf472b6 },
-  { role: 'التسويق',      tool: 'Marketing',      status: 'working', accent: 0xfb923c },
-  { role: 'التشغيل',      tool: 'n8n',            status: 'done',    accent: 0x34d399 },
-  { role: 'المحاسب',      tool: 'Anthropic',      status: 'working', accent: 0xfacc15 },
-  { role: 'السكرتير',     tool: 'OpenClaw',       status: 'pending', accent: 0x94a3b8 },
-  { role: 'الذاكرة',      tool: 'MemPalace',      status: 'done',    accent: 0x2dd4bf },
-  { role: 'الموارد البشرية HR', tool: 'Agency',   status: 'working', accent: 0x818cf8 },
-  { role: 'المكتب',       tool: 'Three.js',       status: 'done',    accent: 0x22d3ee },
+  {id:'research',role:'الباحث',tool:'Agent Reach',status:'unknown',accent:0x38bdf8},
+  {id:'design',role:'المصمم',tool:'UI UX Pro Max',status:'unknown',accent:0xa78bfa},
+  {id:'critique',role:'المدير الفني',tool:'Impeccable',status:'unknown',accent:0xf472b6},
+  {id:'marketing',role:'التسويق',tool:'Marketing',status:'unknown',accent:0xfb923c},
+  {id:'ops',role:'التشغيل',tool:'n8n',status:'unknown',accent:0x34d399},
+  {id:'accounting',role:'المحاسب',tool:'Anthropic',status:'unknown',accent:0xfacc15},
+  {id:'secretary',role:'السكرتيرة ايشا',tool:'OpenClaw + Gemini',status:'unknown',accent:0x818cf8},
+  {id:'memory',role:'الذاكرة',tool:'MemPalace',status:'unknown',accent:0x2dd4bf},
+  {id:'hr',role:'الموارد البشرية HR',tool:'Agency',status:'unknown',accent:0xf472b6},
+  {id:'script',role:'كاتب السيناريو',tool:'Script',status:'unknown',accent:0xf43f5e},
+  {id:'scenes',role:'مصمم المشاهد',tool:'Storyboard',status:'unknown',accent:0x06b6d4},
+  {id:'editor',role:'الممنتج',tool:'FFmpeg',status:'unknown',accent:0xef4444},
+  {id:'audio',role:'مهندس الصوت',tool:'ElevenLabs',status:'unknown',accent:0x84cc16},
+  {id:'youtube',role:'مدير يوتيوب',tool:'vidIQ',status:'unknown',accent:0xdc2626},
+  {id:'social',role:'مدير سوشيال',tool:'Social Plan',status:'unknown',accent:0x3b82f6},
+  {id:'socialdesign',role:'مصمم سوشيال',tool:'Social Design',status:'unknown',accent:0xd946ef},
+  {id:'office',role:'المكتب',tool:'Three.js',status:'unknown',accent:0x22d3ee}
 ];
-
-const container = document.getElementById('scene');
-const labelLayer = document.getElementById('labels');
-
-const renderer = new WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = PCFSoftShadowMap;
+const container=document.getElementById('scene');
+const labelLayer=document.getElementById('labels');
+const renderer=new WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
+const scene=new Scene(); scene.background=new Color(0x050b18); scene.fog=new Fog(0x050b18,55,110);
+const camera=new PerspectiveCamera(50,window.innerWidth/window.innerHeight,0.1,180);
+scene.add(new HemisphereLight(0xbfe9ff,0x0a1626,1.05));
+const sun=new DirectionalLight(0xffffff,1.7); sun.position.set(18,30,16); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-28; sun.shadow.camera.right=28;
+sun.shadow.camera.top=24; sun.shadow.camera.bottom=-24; scene.add(sun);
+const glow=new PointLight(0x22d3ee,80,55); glow.position.set(0,9,0); scene.add(glow);
 
-const scene = new Scene();
-scene.background = new Color(0x050b18);
-scene.fog = new Fog(0x050b18, 30, 62);
-
-const camera = new PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 120);
-
-scene.add(new HemisphereLight(0x9fd8ff, 0x0a1626, 0.95));
-const sun = new DirectionalLight(0xffffff, 1.6);
-sun.position.set(10, 18, 12);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
-sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
-scene.add(sun);
-const glow = new PointLight(0x22d3ee, 60, 40);
-glow.position.set(0, 7, 4);
-scene.add(glow);
-
-// الأرضية والشبكة — كحلي غامق وسماوي
-const floor = new Mesh(
-  new PlaneGeometry(70, 46),
-  new MeshStandardMaterial({ color: 0x071426, roughness: 0.9, metalness: 0.1 })
-);
-floor.rotation.x = -Math.PI / 2;
-floor.receiveShadow = true;
-scene.add(floor);
-
-const grid = new GridHelper(64, 64, 0x155e75, 0x0e2a44);
-grid.position.y = 0.02;
-grid.material.transparent = true;
-grid.material.opacity = 0.8;
-scene.add(grid);
-
-const deskMat = new MeshStandardMaterial({ color: 0x12283f, roughness: 0.55, metalness: 0.25 });
-const deskEdgeMat = new MeshStandardMaterial({ color: 0x0e7490, roughness: 0.4, metalness: 0.4, emissive: 0x083344 });
-const darkMat = new MeshStandardMaterial({ color: 0x0b1a2c, roughness: 0.6, metalness: 0.3 });
-const skinMat = new MeshStandardMaterial({ color: 0xf2c9a0, roughness: 0.7 });
-
-function makeLabel(role, tool, statusKey, big) {
-  const st = STATUS[statusKey];
-  const el = document.createElement('div');
-  el.className = 'label' + (big ? ' label-ceo' : '');
-  el.innerHTML =
-    '<div class="label-role">' + role + '</div>' +
-    '<div class="label-tool" dir="ltr">' + tool + '</div>' +
-    '<div class="label-status" style="color:' + st.css + ';border-color:' + st.css + '">' + st.label + '</div>';
-  labelLayer.appendChild(el);
-  return el;
+const M={
+ floor:new MeshStandardMaterial({color:0x0a1a2e,roughness:.85,metalness:.08}),
+ corridor:new MeshStandardMaterial({color:0x102a44,roughness:.75,metalness:.12}),
+ wall:new MeshStandardMaterial({color:0x1b3654,roughness:.65,metalness:.15}),
+ wallTop:new MeshStandardMaterial({color:0x22d3ee,roughness:.35,metalness:.3,emissive:0x083344}),
+ glass:new MeshStandardMaterial({color:0x67e8f9,roughness:.12,metalness:.1,transparent:true,opacity:.22,side:DoubleSide}),
+ desk:new MeshStandardMaterial({color:0x173653,roughness:.5,metalness:.25}),
+ dark:new MeshStandardMaterial({color:0x0b1a2c,roughness:.6,metalness:.3}),
+ skin:new MeshStandardMaterial({color:0xf2c9a0,roughness:.7}),
+ plant:new MeshStandardMaterial({color:0x22c55e,roughness:.7}),
+ gold:new MeshStandardMaterial({color:0xf5c451,roughness:.35,metalness:.45,emissive:0x3a2a05})
+};
+function box(parent,w,h,d,x,y,z,mat){
+ const m=new Mesh(new BoxGeometry(w,h,d),mat); m.position.set(x,y,z);
+ m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
 }
+// أرضية المبنى والممر المركزي
+const floor=new Mesh(new PlaneGeometry(72,30),M.floor);
+floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+const corridor=new Mesh(new PlaneGeometry(68,5.2),M.corridor);
+corridor.rotation.x=-Math.PI/2; corridor.position.y=.015; corridor.receiveShadow=true; scene.add(corridor);
+const grid=new GridHelper(70,70,0x155e75,0x0e2a44); grid.position.y=.025;
+grid.material.transparent=true; grid.material.opacity=.45; scene.add(grid);
+// خطوط الممر المضيئة
+[-2.45,2.45].forEach(z=>{const s=box(scene,68,.035,.09,0,.04,z,M.wallTop);s.castShadow=false;});
+// جدران خارجية خلفية
+box(scene,69,3.1,.25,0,1.55,-13.1,M.wall); box(scene,69,3.1,.25,0,1.55,13.1,M.wall);
+box(scene,.25,3.1,26.4,-35,1.55,0,M.wall);
 
-function makeStation(emp, x, z, opts) {
-  opts = opts || {};
-  const scale = opts.scale || 1;
-  const baseY = opts.baseY || 0;
-  const st = STATUS[emp.status];
-  const g = new Group();
-  g.position.set(x, baseY, z);
-  g.scale.setScalar(scale);
-
-  // حلقة الحالة على الأرض
-  const ring = new Mesh(
-    new RingGeometry(1.45, 1.62, 48),
-    new MeshBasicMaterial({ color: st.color, transparent: true, opacity: 0.85, side: DoubleSide })
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.set(0, 0.04, -0.15);
-  g.add(ring);
-
-  // المكتب
-  const deskTop = new Mesh(new BoxGeometry(2.3, 0.12, 1.05), deskMat);
-  deskTop.position.set(0, 0.98, 0.25);
-  deskTop.castShadow = true; deskTop.receiveShadow = true;
-  g.add(deskTop);
-  const deskTrim = new Mesh(new BoxGeometry(2.34, 0.05, 1.09), deskEdgeMat);
-  deskTrim.position.set(0, 0.9, 0.25);
-  g.add(deskTrim);
-  [-1.02, 1.02].forEach(function (lx) {
-    const leg = new Mesh(new BoxGeometry(0.12, 0.92, 0.9), darkMat);
-    leg.position.set(lx, 0.46, 0.25);
-    leg.castShadow = true;
-    g.add(leg);
-  });
-
-  // الشاشة بلون الحالة
-  const monitor = new Mesh(new BoxGeometry(1.15, 0.72, 0.07), darkMat);
-  monitor.position.set(0, 1.48, 0.42);
-  monitor.castShadow = true;
-  g.add(monitor);
-  const screen = new Mesh(
-    new PlaneGeometry(1.03, 0.6),
-    new MeshBasicMaterial({ color: st.color })
-  );
-  screen.position.set(0, 1.48, 0.462);
-  g.add(screen);
-  const stand = new Mesh(new BoxGeometry(0.12, 0.34, 0.12), darkMat);
-  stand.position.set(0, 1.2, 0.42);
-  g.add(stand);
-
-  // الموظف: جسم كبسولة + رأس، بينطّ بهدوء
-  const avatar = new Group();
-  avatar.position.set(0, 0, -0.72);
-  const body = new Mesh(
-    new CapsuleGeometry(0.34, 0.62, 6, 18),
-    new MeshStandardMaterial({ color: emp.accent, roughness: 0.5, metalness: 0.15 })
-  );
-  body.position.y = 0.92;
-  body.castShadow = true;
-  avatar.add(body);
-  const head = new Mesh(new SphereGeometry(0.3, 24, 18), skinMat);
-  head.position.y = 1.72;
-  head.castShadow = true;
-  avatar.add(head);
-  const cap = new Mesh(
-    new SphereGeometry(0.315, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.45),
-    new MeshStandardMaterial({ color: emp.accent, roughness: 0.45 })
-  );
-  cap.position.y = 1.76;
-  avatar.add(cap);
-  g.add(avatar);
-
-  scene.add(g);
-  const label = makeLabel(emp.role, emp.tool, emp.status, !!opts.ceo);
-  return {
-    group: g, avatar: avatar, ring: ring, screen: screen, label: label,
-    status: emp.status, phase: Math.random() * Math.PI * 2,
-    anchor: new Vector3(x, baseY + 2.45 * scale, z - 0.4),
-  };
+function makeLabel(role,tool,statusKey,big){
+ const st=STATUS[statusKey],el=document.createElement('div');
+ el.className='label'+(big?' label-ceo':'');
+ el.innerHTML='<div class="label-role">'+role+'</div><div class="label-tool" dir="ltr">'+tool+'</div>'+
+  '<div class="label-status" style="color:'+st.css+';border-color:'+st.css+'">'+st.label+'</div>';
+ labelLayer.appendChild(el); return el;
 }
-
-const stations = [];
-const xs = [-8.4, -4.2, 0, 4.2, 8.4];
-EMPLOYEES.forEach(function (emp, i) {
-  const row = i < 5 ? 0 : 1;
-  const x = xs[i % 5];
-  const z = row === 0 ? 2.7 : -1.9;
-  stations.push(makeStation(emp, x, z));
+function makeOffice(emp,x,z,rotY,opts){
+ opts=opts||{}; const W=opts.w||5.8,D=opts.d||7.6,H=2.55,ceo=!!opts.ceo;
+ const st=STATUS[emp.status],g=new Group(); g.position.set(x,0,z); g.rotation.y=rotY; scene.add(g);
+ const accentMat=new MeshStandardMaterial({color:emp.accent,roughness:.45,metalness:.2,emissive:emp.accent,emissiveIntensity:.08});
+ // سجادة المكتب بلون الموظف
+ const carpet=new Mesh(new PlaneGeometry(W-.35,D-.35),
+   new MeshStandardMaterial({color:emp.accent,roughness:.9,transparent:true,opacity:.16}));
+ carpet.rotation.x=-Math.PI/2; carpet.position.y=.035; carpet.receiveShadow=true; g.add(carpet);
+ // جدران فاصلة: خلفي وجانبيان كاملان
+ box(g,W,H,.18,0,H/2,-D/2,M.wall);
+ box(g,.18,H,D,-W/2,H/2,0,M.wall);
+ box(g,.18,H,D,W/2,H/2,0,M.wall);
+ // واجهة زجاجية على الممر مع باب مفتوح بالنص
+ const seg=(W-1.35)/2;
+ box(g,seg,1.05,.14,-(0.675+seg/2),.525,D/2,M.wall);
+ box(g,seg,1.05,.14,(0.675+seg/2),.525,D/2,M.wall);
+ const gl1=box(g,seg,1.35,.06,-(0.675+seg/2),1.78,D/2,M.glass); gl1.castShadow=false;
+ const gl2=box(g,seg,1.35,.06,(0.675+seg/2),1.78,D/2,M.glass); gl2.castShadow=false;
+ box(g,W,.18,.2,0,H+.02,D/2,ceo?M.gold:M.wallTop); // عتبة مضيئة فوق الواجهة
+ box(g,W,.1,.2,0,H+.02,-D/2,accentMat);
+ // لوحة لون على الجدار الخلفي + نوافذ ضوئية
+ box(g,W*.62,1.15,.06,0,1.72,-D/2+.13,accentMat);
+ [-1.5,0,1.5].forEach(dx=>{const win=box(g,.9,.12,.05,dx*(W/5.8),2.28,-D/2+.16,
+   new MeshBasicMaterial({color:0xbfefff})); win.castShadow=false;});
+ // حلقة حالة عند الباب
+ const ring=new Mesh(new RingGeometry(.52,.64,40),
+   new MeshBasicMaterial({color:st.color,transparent:true,opacity:.9,side:DoubleSide}));
+ ring.rotation.x=-Math.PI/2; ring.position.set(0,.055,D/2-.75); g.add(ring);
+ // مكتب وكرسي وشاشة
+ const deskZ=-D/2+2.15;
+ box(g,2.5,.13,1.05,0,1.0,deskZ,M.desk); box(g,2.56,.06,1.1,0,.91,deskZ,accentMat);
+ [-1.08,1.08].forEach(dx=>box(g,.13,.92,.9,dx,.46,deskZ,M.dark));
+ box(g,1.25,.78,.08,0,1.58,deskZ-.28,M.dark);
+ const screen=new Mesh(new PlaneGeometry(1.12,.65),new MeshBasicMaterial({color:st.color}));
+ screen.position.set(0,1.58,deskZ-.335); screen.rotation.y=Math.PI; g.add(screen);
+ box(g,.13,.38,.13,0,1.24,deskZ-.28,M.dark);
+ box(g,.75,.09,.7,0,.62,deskZ-1.05,M.dark); box(g,.75,.85,.09,0,1.05,deskZ-1.38,M.dark);
+ // رف ونبتة وخزانة صغيرة
+ box(g,.75,1.7,.38,-W/2+.55,.85,-D/2+1.0,M.dark);
+ [.55,1.05,1.55].forEach(y=>box(g,.68,.05,.34,-W/2+.55,y,-D/2+1.0,accentMat));
+ const pot=new Mesh(new CylinderGeometry(.24,.3,.45,14),M.dark);
+ pot.position.set(W/2-.55,.23,D/2-1.0); pot.castShadow=true; g.add(pot);
+ const plant=new Mesh(new SphereGeometry(.42,16,12),M.plant);
+ plant.position.set(W/2-.55,.85,D/2-1.0); plant.castShadow=true; g.add(plant);
+ // الموظف خلف المكتب
+ const avatar=new Group(); avatar.position.set(0,0,deskZ-1.02); g.add(avatar);
+ const body=new Mesh(new CapsuleGeometry(.35,.62,6,18),
+   new MeshStandardMaterial({color:emp.accent,roughness:.5,metalness:.15}));
+ body.position.y=.95; body.castShadow=true; avatar.add(body);
+ const head=new Mesh(new SphereGeometry(.3,24,18),M.skin); head.position.y=1.76; head.castShadow=true; avatar.add(head);
+ const cap=new Mesh(new SphereGeometry(.315,24,12,0,Math.PI*2,0,Math.PI*.45),
+   new MeshStandardMaterial({color:ceo?0xf5c451:emp.accent,roughness:.45}));
+ cap.position.y=1.8; avatar.add(cap);
+ const label=makeLabel(emp.role,emp.tool,emp.status,ceo);
+ const anchor=new Vector3(x,3.25,z);
+ return {group:g,avatar:avatar,ring:ring,screen:screen,label:label,id:emp.id||'',
+   status:emp.status,phase:Math.random()*Math.PI*2,anchor:anchor};
+}
+const stations=[];
+const xs=[-30,-24,-18,-12,-6,0,6,12,18];
+// صف شمالي واجهته للممر، وصف جنوبي واجهته للممر
+EMPLOYEES.forEach(function(emp,i){
+ const north=i<9;
+ stations.push(makeOffice(emp,xs[i%9],north?-6.55:6.55,north?0:Math.PI));
 });
-
-// منصة الـ CEO — جعفر
-const platform = new Mesh(
-  new CylinderGeometry(2.5, 2.8, 0.8, 40),
-  new MeshStandardMaterial({ color: 0x10233a, roughness: 0.5, metalness: 0.35 })
-);
-platform.position.set(0, 0.4, -7.1);
-platform.castShadow = true; platform.receiveShadow = true;
-scene.add(platform);
-const platformTrim = new Mesh(
-  new TorusGeometry(2.52, 0.05, 10, 60),
-  new MeshBasicMaterial({ color: 0xf5c451 })
-);
-platformTrim.rotation.x = Math.PI / 2;
-platformTrim.position.set(0, 0.81, -7.1);
-scene.add(platformTrim);
-const halo = new Mesh(
-  new TorusGeometry(2.1, 0.045, 10, 64),
-  new MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.75 })
-);
-halo.position.set(0, 3.4, -8.6);
-scene.add(halo);
-
-const ceo = makeStation(
-  { role: 'المدير التنفيذي — جعفر', tool: 'CEO', status: 'ceo', accent: 0xf5c451 },
-  0, -7.1, { scale: 1.22, baseY: 0.8, ceo: true }
-);
+// مكتب المدير التنفيذي الكبير بنهاية الممر
+const ceo=makeOffice({role:'المدير التنفيذي — جعفر',tool:'CEO',status:'ceo',accent:0xf5c451},
+ 28.5,0,-Math.PI/2,{w:11.5,d:7.2,ceo:true});
 stations.push(ceo);
 
-// أعمدة إضاءة جانبية للزينة
-[-11.2, 11.2].forEach(function (x) {
-  [-4, 3].forEach(function (z) {
-    const pole = new Mesh(new CylinderGeometry(0.07, 0.07, 4.6, 10), darkMat);
-    pole.position.set(x, 2.3, z);
-    scene.add(pole);
-    const bulb = new Mesh(
-      new SphereGeometry(0.17, 16, 12),
-      new MeshBasicMaterial({ color: 0x67e8f9 })
-    );
-    bulb.position.set(x, 4.7, z);
-    scene.add(bulb);
+// ===== غرفة الاجتماعات بالنص: طاولة كبيرة ومقاعد الكل + مقعد جعفر برأسها =====
+const meetingGroup=new Group(); scene.add(meetingGroup);
+const meetingCarpet=new Mesh(new PlaneGeometry(31,5.4),
+  new MeshStandardMaterial({color:0x7c3aed,roughness:.9,transparent:true,opacity:.20}));
+meetingCarpet.rotation.x=-Math.PI/2; meetingCarpet.position.set(-2,.045,0);
+meetingCarpet.receiveShadow=true; meetingGroup.add(meetingCarpet);
+// فواصل زجاجية حول غرفة الاجتماعات مع فتحات دخول
+[-2.62,2.62].forEach(z=>{
+  [[-10.8,3.6],[-3.5,5.2],[3.8,3.6]].forEach(seg=>{
+    const gl=box(meetingGroup,seg[1],2.25,.07,seg[0],1.28,z,M.glass); gl.castShadow=false;
+    box(meetingGroup,seg[1],.14,.12,seg[0],2.48,z,M.wallTop);
+    box(meetingGroup,seg[1],.32,.12,seg[0],.16,z,M.wall);
   });
 });
+// الطاولة الكبيرة
+box(meetingGroup,27,.22,3.1,-2,1.02,0,M.desk);
+box(meetingGroup,27.15,.08,3.25,-2,.9,0,M.gold);
+[-14,-2,10].forEach(x=>box(meetingGroup,.35,.9,2.4,x,.45,0,M.dark));
+const meetingGlow=box(meetingGroup,26,.05,.18,-2,1.16,0,M.wallTop); meetingGlow.castShadow=false;
+// مقاعد الموظفين حول الطاولة + مقعد جعفر برأسها جهة مكتبه
+const meetingSeats={};
+EMPLOYEES.forEach(function(emp,i){
+  const north=i<9, x=-14+(i%9)*3, z=north?-2.05:2.05;
+  meetingSeats[emp.id]=new Vector3(x,0,z);
+  box(meetingGroup,.78,.1,.72,x,.58,z,M.dark);
+  box(meetingGroup,.78,.95,.1,x,1.05,z+(north?-.38:.38),M.dark);
+});
+meetingSeats.ceo=new Vector3(13.2,0,0);
+box(meetingGroup,.9,.12,.85,13.2,.6,0,M.gold);
+box(meetingGroup,.12,1.25,.9,13.67,1.15,0,M.gold);
+const meetingLabel=makeLabel('غرفة الاجتماعات','MEETING ROOM','unknown',false);
+meetingLabel.classList.add('label-ceo');
+const meetingAnchor=new Vector3(-2,3.6,0);
+let meetingState={active:false,type:null,participants:[]};
+window.__meetingState=meetingState;
 
-// كاميرا: السحب يتبع الإصبع (يمين = يمين)، كبسة على موظف تركّز عليه،
-// وزر إعادة يرجّع التركيز للمكتب كله — التركيز مو مثبّت على حدا.
-const HOME_TARGET = new Vector3(0, 1.2, -2.6);
-const HOME_RADIUS = (window.innerWidth < window.innerHeight ? 25 : 17.2);
-const HOME_HEIGHT = (window.innerWidth < window.innerHeight ? 13.5 : 9.6);
-let userAngle = 0, radius = HOME_RADIUS, targetRadius = HOME_RADIUS;
-let camHeight = HOME_HEIGHT, targetHeight = HOME_HEIGHT;
-let userMoved = false;
-const focusTarget = HOME_TARGET.clone();
-const desiredTarget = HOME_TARGET.clone();
-let focusedName = '';
+// نباتات وأعمدة بالممر
+[-21,6.5].forEach(x=>{[-1.9,1.9].forEach(z=>{
+ const pot=new Mesh(new CylinderGeometry(.28,.34,.5,14),M.dark);
+ pot.position.set(x,.25,z); pot.castShadow=true; scene.add(pot);
+ const p=new Mesh(new SphereGeometry(.5,16,12),M.plant); p.position.set(x,1.0,z); p.castShadow=true; scene.add(p);
+});});
 
-const focusBar = document.createElement('button');
-focusBar.type = 'button';
-focusBar.textContent = 'التركيز: المكتب كلو · كبس أي موظف للتركيز عليه';
-focusBar.style.cssText = 'position:fixed;bottom:44px;left:50%;transform:translateX(-50%);z-index:5;' +
-  'background:rgba(6,20,38,.88);color:#e2f3ff;border:1px solid rgba(34,211,238,.55);border-radius:999px;' +
-  'padding:9px 18px;font:700 14px system-ui,Tahoma,Arial,sans-serif;cursor:pointer;max-width:92vw';
+stations.forEach(function(s){s.homeLocal=s.avatar.position.clone();
+  s.meetingLocal=null;});
+function applyMeetingState(meeting){
+  meetingState=meeting||{active:false,type:null,participants:[]};
+  window.__meetingState=meetingState;
+  const parts=new Set(meetingState.participants||[]);
+  stations.forEach(function(s){
+    const seat=s.id?meetingSeats[s.id]:meetingSeats.ceo;
+    const invited=meetingState.active&&(s.id?parts.has(s.id):true);
+    if(invited&&seat){s.group.updateMatrixWorld(true);
+      s.meetingLocal=s.group.worldToLocal(seat.clone());}
+    else s.meetingLocal=null;
+  });
+  const badge=meetingLabel.querySelector('.label-status');
+  if(badge){const on=!!meetingState.active;
+    badge.textContent=on?(meetingState.type==='all'?'اجتماع الكل شغال':'اجتماع فردي شغال'):'جاهزة للاجتماع';
+    badge.style.color=on?'#f5c451':'#34d399';badge.style.borderColor=badge.style.color;}
+}
+// ===== كاميرا حرة: دوران كامل + إمالة + زوم + إزاحة =====
+const HOME={target:new Vector3(-2.5,1.1,0),radius:(window.innerWidth<window.innerHeight?52:42),
+  azimuth:.62,elevation:.92};
+let azimuth=HOME.azimuth,elevation=HOME.elevation,radius=HOME.radius;
+let tAzimuth=azimuth,tElevation=elevation,tRadius=radius;
+const camTarget=HOME.target.clone(),desiredTarget=HOME.target.clone();
+let focusedName='';
+const focusBar=document.createElement('button'); focusBar.type='button';
+focusBar.textContent='كاميرا حرة: اسحب للدوران · إصبعين للزوم والإزاحة · كبس موظف للتركيز';
+focusBar.style.cssText='position:fixed;bottom:44px;left:50%;transform:translateX(-50%);z-index:5;'+
+ 'background:rgba(6,20,38,.9);color:#e2f3ff;border:1px solid rgba(34,211,238,.55);border-radius:999px;'+
+ 'padding:9px 18px;font:700 14px system-ui,Tahoma,Arial,sans-serif;cursor:pointer;max-width:94vw';
 document.body.appendChild(focusBar);
-
-function setFocus(name, point, newRadius, newHeight) {
-  focusedName = name;
-  desiredTarget.copy(point);
-  targetRadius = newRadius;
-  targetHeight = newHeight;
-  userMoved = true;
-  focusBar.textContent = name
-    ? 'التركيز: ' + name + ' · كبس هون للإعادة للمكتب كلو'
-    : 'التركيز: المكتب كلو · كبس أي موظف للتركيز عليه';
-  window.__officeFocus = name || 'المكتب كلو';
+function setFocus(name,point,newRadius){
+ focusedName=name; desiredTarget.copy(point);
+ if(newRadius)tRadius=newRadius;
+ focusBar.textContent=name?('التركيز: '+name+' · كبس هون للإعادة للمكتب كلو')
+   :'كاميرا حرة: اسحب للدوران · إصبعين للزوم والإزاحة · كبس موظف للتركيز';
+ window.__officeFocus=name||'المكتب كلو';
 }
-window.__officeFocus = 'المكتب كلو';
-focusBar.addEventListener('click', function () {
-  setFocus('', HOME_TARGET, HOME_RADIUS, HOME_HEIGHT);
+window.__officeFocus='المكتب كلو';
+focusBar.addEventListener('click',function(){
+ tAzimuth=HOME.azimuth;tElevation=HOME.elevation;setFocus('',HOME.target,HOME.radius);
 });
-
-// اللافتات نفسها قابلة للكبس للتركيز على صاحبها
-stations.forEach(function (s) {
-  s.group.userData.station = s;
-  s.label.style.pointerEvents = 'auto';
-  s.label.style.cursor = 'pointer';
-  s.label.addEventListener('click', function () {
-    const p = s.group.position.clone(); p.y += 1.3;
-    setFocus(s.label.querySelector('.label-role').textContent, p, 10.5, 6.2);
-  });
+stations.forEach(function(s){
+ s.group.userData.station=s; s.label.style.pointerEvents='auto'; s.label.style.cursor='pointer';
+ s.label.addEventListener('click',function(){
+   const p=s.group.position.clone(); p.y=1.2; setFocus(s.label.querySelector('.label-role').textContent,p,13);
+ });
 });
-
-const dom = renderer.domElement;
-dom.style.touchAction = 'none';
-const pointers = new Map();
-let lastX = 0, lastY = 0, downX = 0, downY = 0, downAt = 0, pinchDist = 0;
-dom.addEventListener('pointerdown', function (e) {
-  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  lastX = downX = e.clientX; lastY = downY = e.clientY; downAt = Date.now();
-  if (pointers.size === 2) {
-    const p = Array.from(pointers.values());
-    pinchDist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
-  }
+const dom=renderer.domElement; dom.style.touchAction='none';
+const pointers=new Map(); let lastX=0,lastY=0,downX=0,downY=0,downAt=0,pinchDist=0,midX=0,midY=0,lastTapAt=0;
+dom.addEventListener('pointerdown',function(e){
+ dom.setPointerCapture&&dom.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ lastX=downX=e.clientX;lastY=downY=e.clientY;downAt=Date.now();
+ if(pointers.size===2){const p=Array.from(pointers.values());
+   pinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+   midX=(p[0].x+p[1].x)/2;midY=(p[0].y+p[1].y)/2;}
 });
-function endPointer(e) {
-  const wasTap = pointers.size === 1 &&
-    Math.hypot(e.clientX - downX, e.clientY - downY) < 7 && Date.now() - downAt < 450;
-  pointers.delete(e.pointerId);
-  if (pointers.size < 2) pinchDist = 0;
-  if (wasTap) {
-    // كبسة على جسم موظف/مكتبه تركّز عليه؛ كبسة على فراغ ترجع للمكتب كله
-    const ndc = new Vector3((e.clientX / window.innerWidth) * 2 - 1,
-      -(e.clientY / window.innerHeight) * 2 + 1, 0.5);
-    const ray = new Raycaster();
-    ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects(stations.map(function (s) { return s.group; }), true);
-    if (hits.length) {
-      let obj = hits[0].object;
-      while (obj && !obj.userData.station) obj = obj.parent;
-      if (obj) {
-        const s = obj.userData.station;
-        const p = s.group.position.clone(); p.y += 1.3;
-        setFocus(s.label.querySelector('.label-role').textContent, p, 10.5, 6.2);
-        return;
-      }
-    }
-    setFocus('', HOME_TARGET, HOME_RADIUS, HOME_HEIGHT);
-  }
+function panBy(dx,dy){
+ const scale=radius/650,sin=Math.sin(azimuth),cos=Math.cos(azimuth);
+ desiredTarget.x-=(-cos*dx+sin*dy)*scale;
+ desiredTarget.z-=(sin*dx+cos*dy)*scale;
+ desiredTarget.x=Math.max(-32,Math.min(32,desiredTarget.x));
+ desiredTarget.z=Math.max(-13,Math.min(13,desiredTarget.z));
 }
-window.addEventListener('pointerup', endPointer);
-window.addEventListener('pointercancel', endPointer);
-window.addEventListener('pointermove', function (e) {
-  if (!pointers.has(e.pointerId)) return;
-  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pointers.size === 2) {
-    const p = Array.from(pointers.values());
-    const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
-    if (pinchDist > 0 && d > 0) {
-      targetRadius = Math.max(8.5, Math.min(30, targetRadius * (pinchDist / d)));
-      userMoved = true;
-    }
-    pinchDist = d;
-    return;
-  }
-  if (pointers.size !== 1) return;
-  const dx = e.clientX - lastX, dy = e.clientY - lastY;
-  if (dx || dy) userMoved = true;
-  userAngle += dx * 0.005; // إصلاح الاتجاه: السحب لليمين يحرّك المشهد لليمين
-  userAngle = Math.max(-1.4, Math.min(1.4, userAngle));
-  targetHeight = Math.max(4.5, Math.min(17, targetHeight + dy * 0.03));
-  lastX = e.clientX; lastY = e.clientY;
+function endPointer(e){
+ const wasTap=pointers.size===1&&Math.hypot(e.clientX-downX,e.clientY-downY)<7&&Date.now()-downAt<450;
+ pointers.delete(e.pointerId); if(pointers.size<2)pinchDist=0;
+ if(!wasTap)return;
+ if(Date.now()-lastTapAt<380){ // كبسة مزدوجة: إعادة
+   tAzimuth=HOME.azimuth;tElevation=HOME.elevation;setFocus('',HOME.target,HOME.radius);lastTapAt=0;return;
+ }
+ lastTapAt=Date.now();
+ const ndc=new Vector3((e.clientX/window.innerWidth)*2-1,-(e.clientY/window.innerHeight)*2+1,.5);
+ const ray=new Raycaster(); ray.setFromCamera(ndc,camera);
+ const hits=ray.intersectObjects(stations.map(s=>s.group),true);
+ if(hits.length){let obj=hits[0].object;while(obj&&!obj.userData.station)obj=obj.parent;
+   if(obj){const s=obj.userData.station,p=s.group.position.clone();p.y=1.2;
+     setFocus(s.label.querySelector('.label-role').textContent,p,13);}}
+}
+window.addEventListener('pointerup',endPointer);
+window.addEventListener('pointercancel',endPointer);
+window.addEventListener('pointermove',function(e){
+ if(!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===2){
+   const p=Array.from(pointers.values()),d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+   const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+   if(pinchDist>0&&d>0)tRadius=Math.max(6,Math.min(70,tRadius*(pinchDist/d)));
+   panBy(mx-midX,my-midY); pinchDist=d;midX=mx;midY=my;return;
+ }
+ if(pointers.size!==1)return;
+ const dx=e.clientX-lastX,dy=e.clientY-lastY;
+ if(e.shiftKey||e.button===2)panBy(dx,dy);
+ else{tAzimuth-=dx*.006;tElevation=Math.max(.14,Math.min(1.42,tElevation+dy*.005));}
+ lastX=e.clientX;lastY=e.clientY;
 });
-dom.addEventListener('wheel', function (e) {
-  targetRadius = Math.max(8.5, Math.min(30, targetRadius + e.deltaY * 0.02));
-  userMoved = true;
-}, { passive: true });
-
-window.addEventListener('resize', function () {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+dom.addEventListener('wheel',function(e){tRadius=Math.max(6,Math.min(70,tRadius+e.deltaY*.025));},{passive:true});
+dom.addEventListener('contextmenu',function(e){e.preventDefault();});
+window.addEventListener('resize',function(){
+ camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(window.innerWidth,window.innerHeight);
 });
+const clock=new Clock(),proj=new Vector3();let frames=0;
+function animate(){
+ requestAnimationFrame(animate);const t=clock.getElapsedTime();
+ azimuth+=(tAzimuth-azimuth)*.12;elevation+=(tElevation-elevation)*.12;
+ radius+=(tRadius-radius)*.12;camTarget.lerp(desiredTarget,.1);
+ camera.position.set(
+   camTarget.x+Math.sin(azimuth)*Math.cos(elevation)*radius,
+   camTarget.y+Math.sin(elevation)*radius,
+   camTarget.z+Math.cos(azimuth)*Math.cos(elevation)*radius);
+ camera.lookAt(camTarget);
+ stations.forEach(function(s){
+   const speed=(s.status==='offline'||s.status==='unknown')?.9:2.1;
+   const amp=(s.status==='offline'||s.status==='unknown')?.025:.075;
+   const dest=s.meetingLocal||s.homeLocal;
+   if(dest){s.avatar.position.x+=(dest.x-s.avatar.position.x)*.045;
+     s.avatar.position.z+=(dest.z-s.avatar.position.z)*.045;}
+   s.avatar.position.y=Math.abs(Math.sin(t*speed+s.phase))*amp;
+   s.avatar.rotation.y=Math.sin(t*.7+s.phase)*.14;
+   if(s.status==='working'){s.ring.material.opacity=.55+.4*Math.sin(t*3.2+s.phase);
+     const sc=1+.18*Math.sin(t*3.2+s.phase);s.ring.scale.set(sc,sc,1);}
+   else if(s.status==='offline'||s.status==='unknown'){s.ring.material.opacity=.45;
+     s.screen.material.color.setHex(STATUS[s.status].color).multiplyScalar(.55+.25*Math.sin(t*1.4));}
+ });
+ glow.intensity=70+14*Math.sin(t*1.3);
+ renderer.render(scene,camera);
+ stations.forEach(function(s){
+   proj.copy(s.anchor).project(camera);
+   const visible=proj.z<1&&proj.x>-1.15&&proj.x<1.15&&proj.y>-1.15&&proj.y<1.15;
+   s.label.style.display=visible?'block':'none';
+   if(visible){s.label.style.left=((proj.x*.5+.5)*window.innerWidth)+'px';
+     s.label.style.top=((-proj.y*.5+.5)*window.innerHeight)+'px';
+     const sc=Math.max(.62,Math.min(1.05,24/radius));
+     s.label.style.transform='translate(-50%,-100%) scale('+sc+')';}
+ });
+ proj.copy(meetingAnchor).project(camera);
+ meetingLabel.style.display=proj.z<1?'block':'none';
+ if(proj.z<1){meetingLabel.style.left=((proj.x*.5+.5)*window.innerWidth)+'px';
+   meetingLabel.style.top=((-proj.y*.5+.5)*window.innerHeight)+'px';
+   meetingLabel.style.transform='translate(-50%,-100%) scale('+Math.max(.62,Math.min(1.05,24/radius))+')';}
+ frames++;
+ if(frames===5){window.__officeStats={stations:stations.length-1,ceo:1,rooms:stations.length,meetingRoom:true,meetingSeats:Object.keys(meetingSeats).length,
+   labels:labelLayer.children.length,threeRevision:REVISION,freeCamera:true};
+   window.__officeReady=true;}
+}
 
-const clock = new Clock();
-const proj = new Vector3();
-let frames = 0;
-
-function animate() {
-  requestAnimationFrame(animate);
-  const t = clock.getElapsedTime();
-
-  const angle = (userMoved ? 0 : Math.sin(t * 0.14) * 0.25) + userAngle;
-  focusTarget.lerp(desiredTarget, 0.08);
-  radius += (targetRadius - radius) * 0.08;
-  camHeight += (targetHeight - camHeight) * 0.08;
-  camera.position.set(
-    focusTarget.x + Math.sin(angle) * radius,
-    camHeight,
-    focusTarget.z + Math.cos(angle) * radius + 1.4
-  );
-  camera.lookAt(focusTarget);
-
-  stations.forEach(function (s) {
-    const speed = s.status === 'pending' ? 0.9 : 2.1;
-    const amp = s.status === 'pending' ? 0.03 : 0.09;
-    s.avatar.position.y = Math.abs(Math.sin(t * speed + s.phase)) * amp;
-    s.avatar.rotation.y = Math.sin(t * 0.7 + s.phase) * 0.16;
-    if (s.status === 'working') {
-      const p = 0.55 + 0.4 * Math.sin(t * 3.2 + s.phase);
-      s.ring.material.opacity = p;
-      const sc = 1 + 0.05 * Math.sin(t * 3.2 + s.phase);
-      s.ring.scale.set(sc, sc, 1);
-    } else if (s.status === 'pending') {
-      s.ring.material.opacity = 0.45;
-      s.screen.material.color.setHex(STATUS.pending.color)
-        .multiplyScalar(0.55 + 0.25 * Math.sin(t * 1.4));
-    }
-  });
-  halo.rotation.z = t * 0.25;
-  glow.intensity = 55 + 12 * Math.sin(t * 1.3);
-
-  renderer.render(scene, camera);
-
-  // إسقاط اللافتات العربية فوق كل محطة
-  stations.forEach(function (s) {
-    proj.copy(s.anchor).project(camera);
-    const visible = proj.z < 1;
-    s.label.style.display = visible ? 'block' : 'none';
-    if (visible) {
-      s.label.style.left = ((proj.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-      s.label.style.top = ((-proj.y * 0.5 + 0.5) * window.innerHeight) + 'px';
-    }
-  });
-
-  frames++;
-  if (frames === 5) {
-    window.__officeStats = {
-      stations: stations.length - 1,
-      ceo: 1,
-      labels: labelLayer.children.length,
-      threeRevision: REVISION,
-    };
-    window.__officeReady = true;
+// ===== حالة حية من خادم الشركة =====
+const liveStatusEl = document.getElementById('liveStatus');
+function setStationStatus(station, statusKey) {
+  if (!STATUS[statusKey] || station.status === statusKey) return;
+  station.status = statusKey;
+  const st = STATUS[statusKey];
+  station.ring.material.color.setHex(st.color);
+  station.ring.material.opacity = statusKey === 'working' ? 0.9 : 0.85;
+  station.ring.scale.set(1, 1, 1);
+  station.screen.material.color.setHex(st.color);
+  const badge = station.label.querySelector('.label-status');
+  if (badge) {
+    badge.textContent = st.label;
+    badge.style.color = st.css;
+    badge.style.borderColor = st.css;
   }
 }
+async function fetchCompany(path, backend, token) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(function () { ctrl.abort(); }, 10000);
+  try {
+    const res = await fetch(backend + path, {
+      headers: { 'Authorization': 'Bearer ' + token },
+      signal: ctrl.signal
+    });
+    const data = await res.json().catch(function () { return null; });
+    if (!res.ok || !data || data.ok === false) throw new Error('HTTP ' + res.status);
+    return data;
+  } finally { clearTimeout(timer); }
+}
+let liveRefreshRunning = false;
+async function refreshLiveStatus() {
+  if (liveRefreshRunning) return;
+  liveRefreshRunning = true;
+  const backend = ((localStorage.getItem('backendUrl') || '').trim() ||
+    'https://company.jaafarai.cv').replace(/\/$/, '');
+  const token = (localStorage.getItem('accessToken') || '').trim();
+  try {
+    if (!token) throw new Error('no-token');
+    const both = await Promise.all([
+      fetchCompany('/api/status', backend, token),
+      fetchCompany('/api/jobs', backend, token),
+      fetchCompany('/api/meeting', backend, token).catch(function(){return null;})
+    ]);
+    const employees = (both[0].result && both[0].result.employees) || [];
+    const jobs = Array.isArray(both[1].jobs) ? both[1].jobs : [];
+    const readyById = {};
+    employees.forEach(function (e) { if (e && e.id) readyById[e.id] = !!e.ready; });
+    const runningById = {};
+    jobs.forEach(function (j) {
+      if (j && j.status === 'running' && j.employee) runningById[j.employee] = true;
+    });
+    applyMeetingState(both[2] && both[2].meeting);
+    let readyCount = 0, workingCount = 0;
+    stations.forEach(function (station) {
+      if (!station.id) return;
+      const next = runningById[station.id] ? 'working'
+        : (readyById[station.id] ? 'done' : 'offline');
+      if (next === 'working') workingCount++;
+      if (readyById[station.id]) readyCount++;
+      setStationStatus(station, next);
+    });
+    window.__officeLive = { ready: readyCount, working: workingCount,
+      employees: employees, updatedAt: Date.now() };
+    if (liveStatusEl) liveStatusEl.textContent =
+      'حالة حية من الخادم: ' + readyCount + '/10 جاهزين' +
+      (workingCount ? ' · ' + workingCount + ' عم يشتغل هلأ' : ' · ما في مهام جارية') +
+      (meetingState.active ? ' · اجتماع شغال (' + (meetingState.participants||[]).length + ')' : '') +
+      ' · تحديث كل 5 ثواني';
+  } catch (e) {
+    stations.forEach(function (station) {
+      if (station.id) setStationStatus(station, 'unknown');
+    });
+    window.__officeLive = { ready: null, working: null, error: String(e && e.message || e),
+      updatedAt: Date.now() };
+    if (liveStatusEl) liveStatusEl.textContent = token
+      ? 'تعذّر جلب الحالة الحية من الخادم — عم نعيد المحاولة…'
+      : 'التطبيق مو مربوط بالخادم بعد — اربطو من الإعدادات لتشوف الحالة الحية';
+  } finally { liveRefreshRunning = false; }
+}
+refreshLiveStatus();
+setInterval(refreshLiveStatus, 5000);
+
 animate();
 
 })();

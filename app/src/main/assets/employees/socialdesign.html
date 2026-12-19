@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مصمم سوشيال — شركة جعفر</title>
+<link rel="stylesheet" href="../style.css">
+<script src="../app.js"></script>
+</head>
+<body data-page="employee" data-employee="socialdesign">
+<main class="wrap">
+  <a class="back" href="../index.html">← رجوع للشركة</a>
+  <div class="emp-head" id="empHead"></div>
+  <div id="banner"></div>
+  <section class="card" id="empAbout"></section>
+  <div id="empExtra"></div>
+
+  <label class="field" for="task">المهمة</label>
+  <textarea id="task" rows="4"></textarea>
+  <div class="chips" id="chips"></div>
+  <button type="button" class="btn" id="run">▶ تشغيل المهمة</button>
+  <p class="msg" id="runMsg" role="status"></p>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>مهام مصمم سوشيال</h2>
+      <span class="sub">آخر 5 مهام من الخادم</span>
+    </div>
+    <p class="cache-note" id="jobsNote" hidden></p>
+    <div id="empJobs"><div class="empty">عم نجيب آخر المهام من الخادم…</div></div>
+  </section>
+</main>
+</body>
+</html>
